@@ -1,0 +1,11 @@
+services:
+  muse2lark:
+    build: .
+    container_name: muse2lark
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Bind to loopback on the host; put your own reverse proxy in front if needed.
+      - "127.0.0.1:18610:18610"
+    volumes:
+      - ./data:/app/data

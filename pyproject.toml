@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muse2lark"
+version = "0.2.0"
+description = "Feishu/Lark gateway with pluggable engines (mock / Muse mail bridge / user official API). No muse.ai CDP automation, no cookie import, no account pooling."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+feishu = ["lark-oapi>=1.3"]
+
+[project.scripts]
+muse2lark = "muse2lark.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

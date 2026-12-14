@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>muse2lark 管理台</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- 登录区：未登录时只显示这一块 -->
+<div id="loginWrap" class="login-wrap" hidden>
+  <div class="login-card">
+    <h1>muse2lark 管理台</h1>
+    <p class="muted">使用 data/api_key.txt 里的 API Key 登录（HttpOnly Cookie，不进 URL）。</p>
+    <input id="apiKey" type="password" placeholder="m2l_..." autocomplete="off">
+    <button id="loginBtn" class="btn primary block">登录</button>
+    <p id="loginMsg" class="err"></p>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="app" class="layout" hidden>
+  <aside class="sidebar">
+    <div class="brand">muse2lark<span>飞书 Agent 控制台</span></div>
+    <nav id="nav">
+      <button data-page="dashboard" class="active">工作台</button>
+      <button data-page="board">会话看板</button>
+      <button data-page="schedules">定时任务</button>
+      <button data-page="stats">数据统计</button>
+      <button data-page="monitor">监控</button>
+      <button data-page="bots">机器人</button>
+      <button data-page="webhooks">Webhook</button>
+      <button data-page="playground">Playground</button>
+    </nav>
+    <div class="side-foot">
+      <label class="switch-row"><input type="checkbox" id="autoRefresh" checked> 自动刷新（5 秒）</label>
+      <button id="logoutBtn" class="btn ghost sm">退出登录</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search-box">
+        <input id="globalSearch" type="search" placeholder="搜索会话标题、ID 或对话内容…" autocomplete="off">
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+      <span id="health" class="pill">检查中…</span>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <!-- 1. 工作台 -->
+    <section class="page" id="page-dashboard">
+      <h2>工作台</h2>
+      <div class="stat-grid" id="dashStats"></div>
+      <div class="card">
+        <h3>需要你处理</h3>
+        <div id="dashAttention"><p class="muted">加载中…</p></div>
+      </div>
+      <div class="card">
+        <h3>最近任务</h3>
+        <div id="dashTasks"><p class="muted">加载中…</p></div>
+      </div>
+    </section>
+
+    <!-- 2. 会话看板 -->
+    <section class="page" id="page-board" hidden>
+      <h2>会话看板</h2>
+      <div class="toolbar">
+        <div class="seg">
+          <button id="viewKanban" class="active">看板</button>
+          <button id="viewTable">表格</button>
+        </div>
+        <select id="boardStateFilter">
+          <option value="">全部状态</option>
+          <option value="attention">需要你</option>
+          <option value="running">运行中</option>
+          <option value="queued">排队</option>
+          <option value="idle">闲置</option>
+          <option value="done">已完结</option>
+          <option value="archived">已归档</option>
+        </select>
+        <input id="boardSearch" type="search" placeholder="按标题 / ID 筛选…">
+        <button id="boardRefresh" class="btn sm">刷新</button>
+      </div>
+      <div id="boardBody"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- 3. 定时任务 -->
+    <section class="page" id="page-schedules" hidden>
+      <h2>定时任务</h2>
+      <div class="card">
+        <div id="schedBody"><p class="muted">加载中…</p></div>
+      </div>
+    </section>
+
+    <!-- 4. 数据统计 -->
+    <section class="page" id="page-stats" hidden>
+      <h2>数据统计</h2>
+      <div id="statsBody"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- 5. 监控 -->
+    <section class="page" id="page-monitor" hidden>
+      <h2>监控</h2>
+      <div class="stat-grid" id="monitorStats"></div>
+      <div class="card">
+        <h3>邮件桥 Outbox（待 Muse 处理）</h3>
+        <button id="outboxBtn" class="btn sm">刷新</button>
+        <div id="outboxBody"><p class="muted">加载中…</p></div>
+      </div>
+    </section>
+
+    <!-- 6. 机器人 -->
+    <section class="page" id="page-bots" hidden>
+      <h2>飞书机器人</h2>
+      <div class="card">
+        <div id="bots">登录后加载。</div>
+        <details>
+          <summary>添加机器人</summary>
+          <label>名称 <input id="botName" placeholder="main"></label>
+          <label>App ID <input id="botAppId" placeholder="cli_..."></label>
+          <label>App Secret <input id="botSecret" type="password"></label>
+          <label>品牌 <select id="botBrand"><option>feishu</option><option>lark</option></select></label>
+          <label>白名单 open_id（逗号分隔） <input id="botAllowed" placeholder="ou_..."></label>
+          <label>管理员 open_id（逗号分隔） <input id="botAdmins" placeholder="ou_..."></label>
+          <button id="addBotBtn" class="btn primary">添加并启动</button>
+          <span id="botMsg"></span>
+        </details>
+      </div>
+    </section>
+
+    <!-- 7. Webhook -->
+    <section class="page" id="page-webhooks" hidden>
+      <h2>Webhook</h2>
+      <div class="card">
+        <h3>创建 Webhook</h3>
+        <label>目标会话
+          <select id="whSession"></select>
+        </label>
+        <label>名称 <input id="whLabel" placeholder="如：日报推送"></label>
+        <button id="whCreateBtn" class="btn primary">创建</button>
+        <div id="whCreated"></div>
+      </div>
+      <div class="card">
+        <h3>已有 Webhook</h3>
+        <div id="whList"><p class="muted">加载中…</p></div>
+      </div>
+    </section>
+
+    <!-- 8. Playground -->
+    <section class="page" id="page-playground" hidden>
+      <h2>Playground（当前引擎）</h2>
+      <div class="card">
+        <textarea id="pgText" rows="3" placeholder="输入一条消息，或 /help /img 一只猫"></textarea>
+        <button id="pgBtn" class="btn primary">发送</button>
+        <pre id="pgOut"></pre>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 会话洞察抽屉 -->
+<div id="drawerMask" class="drawer-mask" hidden></div>
+<aside id="drawer" class="drawer" hidden>
+  <div class="drawer-head">
+    <h3 id="drawerTitle">会话洞察</h3>
+    <button id="drawerClose" class="btn ghost sm">关闭</button>
+  </div>
+  <div id="drawerBody"><p class="muted">加载中…</p></div>
+</aside>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

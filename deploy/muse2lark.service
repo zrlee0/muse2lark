@@ -1,0 +1,20 @@
+[Unit]
+Description=muse2lark Feishu gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/muse2lark
+EnvironmentFile=-/opt/muse2lark/.env
+ExecStart=/opt/muse2lark/deploy/run.sh
+Restart=on-failure
+RestartSec=5
+# Hardening: service only needs its data dir; no privilege escalation.
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+OOMScoreAdjust=600
+
+[Install]
+WantedBy=multi-user.target

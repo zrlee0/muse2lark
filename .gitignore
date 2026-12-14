@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+data/
+*.sqlite3
+*.sqlite3-*
+api_key.txt
+.venv/
+dist/
+build/
+*.egg-info/
